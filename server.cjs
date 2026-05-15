@@ -248,26 +248,28 @@ async function captureAndDetectOnce() {
     const humanResult = await detectHumanByBase64(imageBase64);
     const humanData = humanResult.data || {};
 
+    const humanLocations = Array.isArray(humanData.locations)
+      ? humanData.locations
+      : [];
+
+    const humanNumber = humanLocations.length;
+    const humanExists = humanNumber > 0;
+
     const record = {
       id: `${Date.now()}_${fileName}`,
       recordTime: recordTime.toISOString(),
       recordTimeText: formatTime(recordTime),
-
       success: humanResult.code === "200",
       message: humanResult.msg || "",
-
       deviceSerial: DEVICE_SERIAL,
       channelNo: CHANNEL_NO,
-
       snapshotFileName: fileName,
       snapshotUrl: `/snapshots/${fileName}`,
       sourcePicUrl: picUrl,
       imageSize: imageBuffer.length,
-
-      humanExists: humanData.exists === true,
-      humanNumber: humanData.number || 0,
-      humanLocations: humanData.locations || [],
-
+      humanExists,
+      humanNumber,
+      humanLocations,
       humanDetectRaw: humanResult
     };
 

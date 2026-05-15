@@ -191,24 +191,26 @@ async function captureAndDetectHumanOnce() {
   });
 
   const humanData = humanResult.data || {};
-  const humanExists = humanData.exists === true;
+
+  const humanLocations = Array.isArray(humanData.locations)
+    ? humanData.locations
+    : [];
+    
+  const humanNumber = humanLocations.length;
+  const humanExists = humanNumber > 0;
 
   const checkRecord = {
     recordTime: checkTime.toISOString(),
     recordTimeText: formatTime(checkTime),
-
     success: humanResult.code === "200",
     humanExists,
-    humanNumber: humanData.number ?? null,
-    humanLocations: humanData.locations || [],
-
+    humanNumber,
+    humanLocations,
     deviceSerial: DEVICE_SERIAL,
     channelNo: CHANNEL_NO,
-
     picUrl,
     snapshotFilePath,
     imageSize,
-
     humanDetectRaw: humanResult
   };
 
