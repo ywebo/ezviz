@@ -1,14 +1,185 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <title>EZUIKit Demo</title>
+  <title>EZUIKit 人形检测 Demo</title>
+
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: Arial, "Microsoft YaHei", sans-serif;
+      background: #f5f5f5;
+      color: #222;
+    }
+
+    h1 {
+      margin-top: 0;
+    }
+
+    .page {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    #ezuikit-player {
+      width: 600px;
+      height: 400px;
+      background: #000;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    button {
+      padding: 9px 14px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #1677ff;
+      color: #fff;
+      font-size: 14px;
+    }
+
+    button.secondary {
+      background: #666;
+    }
+
+    button.danger {
+      background: #d9363e;
+    }
+
+    button.success {
+      background: #389e0d;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    #status-box {
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 8px;
+      background: #f0f0f0;
+      white-space: pre-wrap;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 640px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .snapshot-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .snapshot-card {
+      border: 1px solid #e5e5e5;
+      border-radius: 10px;
+      padding: 10px;
+      background: #fafafa;
+    }
+
+    .snapshot-image-wrap {
+      position: relative;
+      width: 100%;
+      background: #000;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .snapshot-image-wrap img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .snapshot-image-wrap canvas {
+      position: absolute;
+      left: 0;
+      top: 0;
+      pointer-events: none;
+    }
+
+    .snapshot-meta {
+      margin-top: 8px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #444;
+      word-break: break-all;
+    }
+
+    .human-yes {
+      color: #cf1322;
+      font-weight: bold;
+    }
+
+    .human-no {
+      color: #389e0d;
+      font-weight: bold;
+    }
+
+    @media (max-width: 1000px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      #ezuikit-player {
+        width: 100%;
+        height: 360px;
+      }
+    }
+  </style>
 </head>
+
 <body>
+  <div class="page">
+    <h1>EZUIKit 人形检测 Demo</h1>
 
-<div id="ezuikit-player" style="width:600px;height:400px;"></div>
+    <div class="layout">
+      <div class="card">
+        <h2>实时画面</h2>
 
-<script type="module" src="./main.js"></script>
+        <div id="ezuikit-player"></div>
 
+        <div class="controls">
+          <button id="btn-device-human-on" class="success">开启设备人形检测</button>
+          <button id="btn-device-human-off" class="danger">关闭设备侦测</button>
+          <button id="btn-loop-start">开始循环抓拍识别</button>
+          <button id="btn-loop-stop" class="secondary">停止循环抓拍识别</button>
+          <button id="btn-capture-once">手动抓拍识别一次</button>
+          <button id="btn-refresh" class="secondary">刷新图片列表</button>
+        </div>
+
+        <div id="status-box">等待操作...</div>
+      </div>
+
+      <div class="card">
+        <h2>抓拍图片列表</h2>
+        <div id="snapshot-list" class="snapshot-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./main.js"></script>
 </body>
 </html>
