@@ -9,11 +9,50 @@ if (!ACCESS_TOKEN) {
 }
 
 /**
- * 调用萤石人形检测接口
- * @param {string} imageUrl 图片地址
+ * 调用萤石人形检测接口：base64 方式
+ *
+ * dataType = 1 表示上传 base64 编码的二进制图片数据
+ *
+ * @param {string} imageBase64 纯 base64 图片数据，不要带 data:image/jpeg;base64, 前缀
  * @param {object} options 配置项
  * @param {number} options.confidence 置信度，默认 60
  * @param {string} options.operation number=返回人数，rect=返回坐标
+ */
+async function detectHumanByBase64(imageBase64, options = {}) {
+  const confidence = options.confidence || 60;
+  const operation = options.operation || "rect";
+
+  const pureBase64 = imageBase64.replace(/^data:image\/\w+;base64,/, "");
+
+  const body = new URLSearchParams({
+    accessToken: ACCESS_TOKEN,
+    dataType: "1",
+    image: pureBase64,
+    operation,
+    confidence: String(confidence)
+  });
+
+  const response = await axios.post(
+    "https://open.ys7.com/api/lapp/intelligence/human/analysis/detect",
+    body.toString(),
+    {
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded"
+      },
+      timeout: 30000
+    }
+  );
+
+  return response.data;
+}
+
+/**
+ * 调用萤石人形检测接口：图片 URL 方式
+ *
+ * dataType = 0 表示上传图片 URL
+ *
+ * @param {string} imageUrl 图片 URL
+ * @param {object} options 配置项
  */
 async function detectHumanByImageUrl(imageUrl, options = {}) {
   const confidence = options.confidence || 60;
@@ -33,7 +72,8 @@ async function detectHumanByImageUrl(imageUrl, options = {}) {
     {
       headers: {
         "Content-Type": "application/x-www-form-urlencoded"
-      }
+      },
+      timeout: 30000
     }
   );
 
@@ -41,20 +81,28 @@ async function detectHumanByImageUrl(imageUrl, options = {}) {
 }
 
 module.exports = {
+  detectHumanByBase64,
   detectHumanByImageUrl
 };
 
-// 单独测试用：node scripts/human-ai-detect.cjs 图片URL
+// 单独测试 base64 文件用法：
+// node scripts/human-ai-detect.cjs base64.txt
 if (require.main === module) {
-  const imageUrl = process.argv[2];
+  const fs = require("fs");
+  const path = require("path");
 
-  if (!imageUrl) {
+  const filePath = process.argv[2];
+
+  if (!filePath) {
     console.log("用法：");
-    console.log("node scripts/human-ai-detect.cjs 图片URL");
+    console.log("node scripts/human-ai-detect.cjs base64.txt");
     process.exit(0);
   }
 
-  detectHumanByImageUrl(imageUrl, {
+  const absolutePath = path.resolve(filePath);
+  const imageBase64 = fs.readFileSync(absolutePath, "utf-8");
+
+  detectHumanByBase64(imageBase64, {
     operation: "rect",
     confidence: 60
   })
@@ -66,3 +114,5 @@ if (require.main === module) {
       console.error("人形检测失败：", err.response?.data || err.message);
     });
 }
+
+

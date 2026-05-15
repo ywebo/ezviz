@@ -2,8 +2,8 @@
   "scripts": {
     "dev": "vite",
     "human:ai": "node scripts/human-ai-detect.cjs",
-    "human:alarm": "node scripts/alarm-human-verify.cjs",
-    "camera": "node scripts/camera-control.cjs"
+    "camera": "node scripts/camera-control.cjs",
+    "human:capture": "node scripts/capture-human-loop.cjs"
   },
   "dependencies": {
     "axios": "^1.16.0",
